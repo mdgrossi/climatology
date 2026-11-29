@@ -3,9 +3,9 @@ day_threshold: 2
 dirname: _lewesDe
 hr_threshold: 4
 last_obs:
-  Air Temperature: '2026-11-28 09:12:00'
-  Water Level: '2026-11-28 09:12:00'
-  Water Temperature: '2026-11-28 09:12:00'
+  Air Temperature: '2026-11-29 09:18:00'
+  Water Level: '2026-11-29 09:18:00'
+  Water Temperature: '2026-11-29 09:18:00'
 stationid: '8557380'
 stationname: Lewes, DE
 tz: lst
@@ -20,18 +20,18 @@ variables:
 - Water Level
 yesterday:
   average:
-    Air Temperature: 55.099999999999994
-    Water Level: -1.72
-    Water Temperature: 54.5
+    Air Temperature: 52.85
+    Water Level: -2.3335
+    Water Temperature: 53.5
   high:
-    Air Temperature: 62.4
-    Water Level: 1.528
-    Water Temperature: 55.2
+    Air Temperature: 57.7
+    Water Level: 0.363
+    Water Temperature: 54.3
   hours:
     Air Temperature: 24
     Water Level: 24
     Water Temperature: 24
   low:
-    Air Temperature: 47.8
-    Water Level: -4.968
-    Water Temperature: 53.8
+    Air Temperature: 48.0
+    Water Level: -5.03
+    Water Temperature: 52.7
