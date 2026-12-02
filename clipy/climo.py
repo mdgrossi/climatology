@@ -1,5 +1,6 @@
 from datetime import datetime as dt
 from noaa_coops import Station
+from noaa_coops.station import COOPSAPIError
 import pandas as pd
 import xarray as xr
 import numpy as np
@@ -383,76 +384,106 @@ class Data:
             # If no 'start_date' is passed, pick up from the last non-NA observation time
             start = self._update_start('Air Temperature', start_date, backfill_days)
             # Download data
-            self._load_atemp(start_date=start, end_date=end)
-            self.air_temp['atemp_flag'] = self.air_temp['atemp_flag'].str\
-                                              .split(',', expand=True)\
-                                              .astype(int)\
-                                              .sum(axis=1)
-            self.air_temp.loc[self.air_temp['atemp_flag'] > 0, 'atemp'] = np.nan
-            datasets.append(self.air_temp['atemp'])
+            try:
+                self._load_atemp(start_date=start, end_date=end)
+            except COOPSAPIError as err:
+                self._warn_no_data('Air Temperature', start, end, err)
+                datasets.append(self._empty('atemp'))
+            else:
+                self.air_temp['atemp_flag'] = self.air_temp['atemp_flag'].str\
+                                                  .split(',', expand=True)\
+                                                  .astype(int)\
+                                                  .sum(axis=1)
+                self.air_temp.loc[self.air_temp['atemp_flag'] > 0, 'atemp'] = np.nan
+                datasets.append(self.air_temp['atemp'])
 
         # Water temperature
         if 'Water Temperature' in self.variables:
             # If no 'start_date' is passed, pick up from the last non-NA observation time
             start = self._update_start('Water Temperature', start_date, backfill_days)
             # Download data
-            self._load_water_temp(start_date=start, end_date=end)
-            self.water_temp['wtemp_flag'] = self.water_temp['wtemp_flag'].str\
-                                                .split(',', expand=True)\
-                                                .astype(int)\
-                                                .sum(axis=1)
-            self.water_temp.loc[self.water_temp['wtemp_flag'] > 0, 'wtemp'] = np.nan
-            datasets.append(self.water_temp['wtemp'])
+            try:
+                self._load_water_temp(start_date=start, end_date=end)
+            except COOPSAPIError as err:
+                self._warn_no_data('Water Temperature', start, end, err)
+                datasets.append(self._empty('wtemp'))
+            else:
+                self.water_temp['wtemp_flag'] = self.water_temp['wtemp_flag'].str\
+                                                    .split(',', expand=True)\
+                                                    .astype(int)\
+                                                    .sum(axis=1)
+                self.water_temp.loc[self.water_temp['wtemp_flag'] > 0, 'wtemp'] = np.nan
+                datasets.append(self.water_temp['wtemp'])
 
         # Water level (tides)
         if 'Water Level' in self.variables:
             # Check for verified data where preliminary data were previously downloaded
             if self.verbose:
                 print('Checking for new verified water level tide data')
-            p_start = self.data[self.data['Water Level QC'] == 'p'].index.min()
-            p_end = self.data[self.data['Water Level QC'] == 'p'].index.max() + pd.Timedelta(days=1)
-            self._load_water_level(start_date=self._format_date(p_start),
-                                   end_date=self._format_date(p_end))
-            self.water_levels.index.name = self.data.index.name
-            self.water_levels.columns = ['Water Level', 's', 'wlevel_flag', 'Water Level QC']
-            self.water_levels['wlevel_flag'] = self._wl_reject(
-                self.water_levels['wlevel_flag'], self.water_levels['Water Level QC'])
-            self.water_levels.loc[self.water_levels['wlevel_flag'] > 0, 'Water Level'] = np.nan
-            data = self.data.copy()
-            data.update(self.water_levels)
-            self.data = data
+            p_rows = self.data.index[self.data['Water Level QC'] == 'p']
+            if len(p_rows):
+                p_start = self._format_date(p_rows.min())
+                p_end = self._format_date(p_rows.max() + pd.Timedelta(days=1))
+                try:
+                    self._load_water_level(start_date=p_start, end_date=p_end)
+                except COOPSAPIError as err:
+                    self._warn_no_data('preliminary Water Level refresh', p_start, p_end, err)
+                else:
+                    self.water_levels.index.name = self.data.index.name
+                    self.water_levels.columns = ['Water Level', 's', 'wlevel_flag', 'Water Level QC']
+                    self.water_levels['wlevel_flag'] = self._wl_reject(
+                        self.water_levels['wlevel_flag'], self.water_levels['Water Level QC'])
+                    self.water_levels.loc[self.water_levels['wlevel_flag'] > 0, 'Water Level'] = np.nan
+                    data = self.data.copy()
+                    data.update(self.water_levels)
+                    self.data = data
             # If no 'start_date' is passed, pick up from the last non-NA observation time
             start = self._update_start('Water Level', start_date, backfill_days)
             # Get latest data
-            self._load_water_level(start_date=start, end_date=end)
-            self.water_levels['wlevel_flag'] = self._wl_reject(
-                self.water_levels['wlevel_flag'], self.water_levels['wlevel_qc'])
-            self.water_levels.loc[self.water_levels['wlevel_flag'] > 0, 'wlevel'] = np.nan
-            datasets.append(self.water_levels[['wlevel', 'wlevel_qc']])
+            try:
+                self._load_water_level(start_date=start, end_date=end)
+            except COOPSAPIError as err:
+                self._warn_no_data('Water Level', start, end, err)
+                datasets.append(self._empty('wlevel', 'wlevel_qc'))
+            else:
+                self.water_levels['wlevel_flag'] = self._wl_reject(
+                    self.water_levels['wlevel_flag'], self.water_levels['wlevel_qc'])
+                self.water_levels.loc[self.water_levels['wlevel_flag'] > 0, 'wlevel'] = np.nan
+                datasets.append(self.water_levels[['wlevel', 'wlevel_qc']])
 
         # Barometric pressure
         if 'Barometric Pressure' in self.variables:
             # If no 'start_date' is passed, pick up from the last non-NA observation time
             start = self._update_start('Barometric Pressure', start_date, backfill_days)
             # Download data
-            self._load_atm_pres(start_date=start, end_date=end)
-            self.pressure['apres_flag'] = self.pressure['apres_flag'].str\
-                                              .split(',', expand=True)\
-                                              .astype(int).sum(axis=1)
-            self.pressure.loc[self.pressure['apres_flag'] > 0, 'apres'] = np.nan
-            datasets.append(self.pressure['apres'])
+            try:
+                self._load_atm_pres(start_date=start, end_date=end)
+            except COOPSAPIError as err:
+                self._warn_no_data('Barometric Pressure', start, end, err)
+                datasets.append(self._empty('apres'))
+            else:
+                self.pressure['apres_flag'] = self.pressure['apres_flag'].str\
+                                                  .split(',', expand=True)\
+                                                  .astype(int).sum(axis=1)
+                self.pressure.loc[self.pressure['apres_flag'] > 0, 'apres'] = np.nan
+                datasets.append(self.pressure['apres'])
 
         # Wind
         if 'Wind Speed' in self.variables:
             # If no 'start_date' is passed, pick up from the last non-NA observation time
             start = self._update_start('Wind Speed', start_date, backfill_days)
             # Download data
-            self._load_wind(start_date=start, end_date=end)
-            self.wind['windflag'] = self.wind['wind_flag'].str\
-                                        .split(',', expand=True).astype(int)\
-                                        .sum(axis=1)
-            self.wind.loc[self.wind['wind_flag'] > 0, ['windspeed', 'windgust']] = np.nan
-            datasets.append(self.wind[['windspeed', 'windgust']])
+            try:
+                self._load_wind(start_date=start, end_date=end)
+            except COOPSAPIError as err:
+                self._warn_no_data('Wind', start, end, err)
+                datasets.append(self._empty('windspeed', 'windgust'))
+            else:
+                self.wind['windflag'] = self.wind['wind_flag'].str\
+                                            .split(',', expand=True).astype(int)\
+                                            .sum(axis=1)
+                self.wind.loc[self.wind['wind_flag'] > 0, ['windspeed', 'windgust']] = np.nan
+                datasets.append(self.wind[['windspeed', 'windgust']])
 
         # Merge into single dataframe
         data = pd.concat(datasets, axis=1)
@@ -599,6 +630,17 @@ class Data:
         resolved.index.name = df.index.name
         print(f'Resolved {n} repeated timestamps, keeping the most recent value for each variable.')
         return resolved[df.columns]
+
+    def _empty(self, *names):
+        """Empty placeholder (no rows) with the given column names, used when
+        NOAA returns no data for a variable so the columns stay aligned."""
+        idx = pd.DatetimeIndex([], name=self.data.index.name)
+        return pd.DataFrame({n: pd.Series(dtype=float, index=idx) for n in names})
+
+    def _warn_no_data(self, label, start, end, err):
+        """Report (without aborting the update) that NOAA returned no data."""
+        print(f'WARNING: NOAA returned no {label} data between {start} and {end}; '
+              f'continuing without it. ({err})')
 
     def _update_start(self, var, start_date=None, backfill_days=None):
         """First date to request when updating 'var': an explicit 'start_date'
