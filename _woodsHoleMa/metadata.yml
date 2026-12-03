@@ -3,9 +3,9 @@ day_threshold: 2
 dirname: _woodsHoleMa
 hr_threshold: 4
 last_obs:
-  Air Temperature: '2026-12-01 18:48:00'
-  Water Level: '2026-12-01 18:54:00'
-  Water Temperature: '2026-12-01 18:48:00'
+  Air Temperature: '2026-12-03 00:00:00'
+  Water Level: '2026-12-03 00:06:00'
+  Water Temperature: '2026-12-03 00:00:00'
 stationid: '8447930'
 stationname: Woods Hole, MA
 tz: lst
@@ -20,18 +20,18 @@ variables:
 - Water Level
 yesterday:
   average:
-    Air Temperature: 45.2
-    Water Level: -0.887
-    Water Temperature: 51.25
+    Air Temperature: 42.599999999999994
+    Water Level: -0.8495
+    Water Temperature: 50.25
   high:
-    Air Temperature: 48.9
-    Water Level: -0.154
-    Water Temperature: 51.6
-  hours:
-    Air Temperature: 19
-    Water Level: 19
-    Water Temperature: 19
-  low:
-    Air Temperature: 41.5
-    Water Level: -1.62
+    Air Temperature: 47.3
+    Water Level: -0.085
     Water Temperature: 50.9
+  hours:
+    Air Temperature: 24
+    Water Level: 24
+    Water Temperature: 24
+  low:
+    Air Temperature: 37.9
+    Water Level: -1.614
+    Water Temperature: 49.6
