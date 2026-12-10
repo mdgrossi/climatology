@@ -3,9 +3,9 @@ day_threshold: 2
 dirname: _newportRi
 hr_threshold: 4
 last_obs:
-  Air Temperature: '2026-12-09 14:18:00'
-  Water Level: '2026-12-09 14:24:00'
-  Water Temperature: '2026-12-09 14:18:00'
+  Air Temperature: '2026-12-10 16:06:00'
+  Water Level: '2026-12-10 16:12:00'
+  Water Temperature: '2026-12-10 16:06:00'
 stationid: '8452660'
 stationname: Newport, RI
 tz: lst
@@ -20,18 +20,18 @@ variables:
 - Water Level
 yesterday:
   average:
-    Air Temperature: 44.45
-    Water Level: -1.696
-    Water Temperature: 51.9
+    Air Temperature: 45.650000000000006
+    Water Level: -1.573
+    Water Temperature: 50.55
   high:
-    Air Temperature: 48.4
-    Water Level: 0.194
-    Water Temperature: 52.9
+    Air Temperature: 50.7
+    Water Level: 0.24
+    Water Temperature: 51.6
   hours:
     Air Temperature: 24
     Water Level: 24
     Water Temperature: 24
   low:
-    Air Temperature: 40.5
-    Water Level: -3.586
-    Water Temperature: 50.9
+    Air Temperature: 40.6
+    Water Level: -3.386
+    Water Temperature: 49.5
