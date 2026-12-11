@@ -3,9 +3,9 @@ day_threshold: 2
 dirname: _beaufortNc
 hr_threshold: 4
 last_obs:
-  Air Temperature: '2026-12-10 15:42:00'
-  Water Level: '2026-12-10 15:42:00'
-  Water Temperature: '2026-12-10 15:42:00'
+  Air Temperature: '2026-12-11 16:48:00'
+  Water Level: '2026-12-11 16:48:00'
+  Water Temperature: '2026-12-11 16:48:00'
 stationid: '8656483'
 stationname: Beaufort, NC
 tz: lst
@@ -20,18 +20,18 @@ variables:
 - Water Level
 yesterday:
   average:
-    Air Temperature: 51.2
-    Water Level: -1.0005000000000002
-    Water Temperature: 59.9
+    Air Temperature: 50.0
+    Water Level: -1.3225
+    Water Temperature: 58.6
   high:
-    Air Temperature: 54.9
-    Water Level: 0.735
-    Water Temperature: 60.8
+    Air Temperature: 53.4
+    Water Level: 0.495
+    Water Temperature: 59.5
   hours:
     Air Temperature: 24
     Water Level: 24
     Water Temperature: 24
   low:
-    Air Temperature: 47.5
-    Water Level: -2.736
-    Water Temperature: 59.0
+    Air Temperature: 46.6
+    Water Level: -3.14
+    Water Temperature: 57.7
