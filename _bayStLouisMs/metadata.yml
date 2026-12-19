@@ -3,9 +3,9 @@ day_threshold: 2
 dirname: _bayStLouisMs
 hr_threshold: 4
 last_obs:
-  Air Temperature: '2026-12-01 22:06:00'
-  Water Level: '2026-06-01 06:06:00'
-  Water Temperature: '2026-12-01 22:06:00'
+  Air Temperature: '2026-12-19 12:48:00'
+  Water Level: '2026-12-19 12:48:00'
+  Water Temperature: '2026-12-19 12:48:00'
 stationid: '8747437'
 stationname: Bay St. Louis, MS
 tz: lst
@@ -20,18 +20,18 @@ variables:
 - Water Level
 yesterday:
   average:
-    Air Temperature: 52.85
-    Water Level: .nan
-    Water Temperature: 56.849999999999994
+    Air Temperature: 52.7
+    Water Level: -0.8365
+    Water Temperature: 56.65
   high:
-    Air Temperature: 58.6
-    Water Level: .nan
+    Air Temperature: 59.9
+    Water Level: -0.118
     Water Temperature: 57.9
   hours:
     Air Temperature: 24
-    Water Level: 0
+    Water Level: 24
     Water Temperature: 24
   low:
-    Air Temperature: 47.1
-    Water Level: .nan
-    Water Temperature: 55.8
+    Air Temperature: 45.5
+    Water Level: -1.555
+    Water Temperature: 55.4
