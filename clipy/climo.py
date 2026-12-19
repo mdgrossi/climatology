@@ -1,12 +1,42 @@
 from datetime import datetime as dt
 from noaa_coops import Station
 from noaa_coops.station import COOPSAPIError
+import noaa_coops.station as _noaa_station
+import requests
+import time
+import types
 import pandas as pd
 import xarray as xr
 import numpy as np
 import calendar
 import yaml
 import os
+
+
+def _robust_get(url, *args, **kwargs):
+    """requests.get with a timeout and retries. noaa_coops calls requests.get
+    without a timeout, so a stalled connection can hang a run forever, and it
+    silently skips any block whose request fails. Retry timeouts, dropped
+    connections, and transient server errors (429/5xx) before giving up."""
+    kwargs.setdefault('timeout', (15, 90))      # (connect, read) seconds
+    last_error = None
+    for attempt in range(4):
+        try:
+            res = requests.get(url, *args, **kwargs)
+            if res.status_code in (429, 500, 502, 503, 504):
+                last_error = requests.HTTPError(f'HTTP {res.status_code}')
+            else:
+                return res
+        except (requests.Timeout, requests.ConnectionError) as err:
+            last_error = err
+        time.sleep(2 ** attempt)                # 1, 2, 4, 8 seconds
+    if isinstance(last_error, requests.HTTPError):
+        return res                              # let noaa_coops report the status code
+    raise last_error
+
+# noaa_coops only uses requests.get and requests.Request
+_noaa_station.requests = types.SimpleNamespace(get=_robust_get,
+                                               Request=requests.Request)
 
 class Data:
     def __init__(self, stationname, stationid, units='metric', timezone='gmt',
@@ -344,7 +374,7 @@ class Data:
         self.data.index.name = f'time_{self.tz}'
         self.data.columns = [i for i in self.variables+['Water Level QC']]
 
-    def update_data(self, start_date=None, end_date=None, backfill_days=None):
+    def update_data(self, start_date=None, end_date=None, backfill_days=None, refresh_days=180):
         """Download data from NOAA CO-OPS and merge it into the saved record.
 
         Each variable is re-requested starting from its last valid reading (or
@@ -422,8 +452,19 @@ class Data:
                 print('Checking for new verified water level tide data')
             p_rows = self.data.index[self.data['Water Level QC'] == 'p']
             if len(p_rows):
-                p_start = self._format_date(p_rows.min())
-                p_end = self._format_date(p_rows.max() + pd.Timedelta(days=1))
+                p_first, p_last = p_rows.min(), p_rows.max()
+                if refresh_days and refresh_days > 0:
+                    # Verified data replaces preliminary data within a few
+                    # months, so only re-check the most recent preliminary rows
+                    # (old preliminary rows that NOAA never verifies would
+                    # otherwise be re-requested on every run).
+                    p_first = max(p_first, p_last - pd.Timedelta(days=int(refresh_days)))
+                p_start = self._format_date(p_first)
+                p_end = self._format_date(p_last + pd.Timedelta(days=1))
+                if self.verbose:
+                    n_req = -(-(pd.Timestamp(p_end) - pd.Timestamp(p_start)).days // 31)
+                    print(f'Refreshing preliminary water level data from {p_start} to {p_end} '
+                          f'(about {n_req} requests of 31 days each)')
                 try:
                     self._load_water_level(start_date=p_start, end_date=p_end)
                 except COOPSAPIError as err:

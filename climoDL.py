@@ -74,6 +74,13 @@ def parse_args():
         help='Re-request the last N days of data for every variable and '+
              'fill any blank values. Existing values are never overwritten.')
     parser.add_argument(
+        '--refresh-days',
+        metavar='days', type=int,
+        default=180,
+        help='Re-check preliminary water level data going back this many days '+
+             'from the most recent preliminary reading (0 = all preliminary '+
+             'data, which can take a very long time).')
+    parser.add_argument(
         '-r', '--redownload',
         action='store_true',
         help='Force redownload of historical data.')
@@ -129,7 +136,7 @@ def main():
         verbose=args.verbose
         )
     try:
-        data.update_data(backfill_days=args.backfill)
+        data.update_data(backfill_days=args.backfill, refresh_days=args.refresh_days)
         data.update_stats()
 
         # Water Level trend plot
