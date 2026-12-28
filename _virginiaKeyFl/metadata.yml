@@ -3,9 +3,9 @@ day_threshold: 2
 dirname: _virginiaKeyFl
 hr_threshold: 4
 last_obs:
-  Air Temperature: '2026-12-27 06:42:00'
-  Water Level: '2026-12-27 06:42:00'
-  Water Temperature: '2026-12-27 06:42:00'
+  Air Temperature: '2026-12-28 09:06:00'
+  Water Level: '2026-12-28 09:06:00'
+  Water Temperature: '2026-12-28 09:06:00'
 stationid: '8723214'
 stationname: Virginia Key, FL
 tz: lst
@@ -20,18 +20,18 @@ variables:
 - Water Level
 yesterday:
   average:
-    Air Temperature: 64.7
-    Water Level: -0.9780000000000001
-    Water Temperature: 72.25
+    Air Temperature: 73.1
+    Water Level: -0.6395
+    Water Temperature: 72.15
   high:
-    Air Temperature: 74.5
-    Water Level: 0.623
-    Water Temperature: 74.7
+    Air Temperature: 77.5
+    Water Level: 0.686
+    Water Temperature: 74.3
   hours:
     Air Temperature: 24
     Water Level: 24
     Water Temperature: 24
   low:
-    Air Temperature: 54.9
-    Water Level: -2.579
-    Water Temperature: 69.8
+    Air Temperature: 68.7
+    Water Level: -1.965
+    Water Temperature: 70.0
